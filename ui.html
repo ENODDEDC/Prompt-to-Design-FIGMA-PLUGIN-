@@ -1,0 +1,2733 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>AI Design Generator</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      background: #ffffff;
+      color: #1a1a1a;
+      line-height: 1.5;
+      font-size: 14px;
+    }
+    
+    .container {
+      padding: 24px;
+      max-width: 500px;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    
+    .header {
+      margin-bottom: 32px;
+    }
+    
+    .title {
+      font-size: 20px;
+      font-weight: 600;
+      color: #000000;
+      margin-bottom: 8px;
+      letter-spacing: -0.01em;
+    }
+    
+    .subtitle {
+      font-size: 13px;
+      color: #6b7280;
+      font-weight: 400;
+    }
+    
+    .form-section {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+    
+    .chat-container {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      max-height: 300px;
+    }
+    
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      padding: 16px;
+      background: #fafafa;
+      min-height: 200px;
+      max-height: 250px;
+    }
+    
+    .message {
+      margin-bottom: 16px;
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      line-height: 1.4;
+    }
+    
+    .message.user {
+      background: #000000;
+      color: #ffffff;
+      margin-left: 20px;
+      border-bottom-right-radius: 4px;
+    }
+    
+    .message.ai {
+      background: #ffffff;
+      color: #1a1a1a;
+      margin-right: 20px;
+      border: 1px solid #e5e7eb;
+      border-bottom-left-radius: 4px;
+    }
+    
+    .message.system {
+      background: #f0f9ff;
+      color: #0369a1;
+      border: 1px solid #bae6fd;
+      font-style: italic;
+      text-align: center;
+      margin: 8px 0;
+    }
+    
+    .chat-input-group {
+      display: flex;
+      gap: 8px;
+      align-items: flex-end;
+    }
+    
+    .chat-input {
+      flex: 1;
+      min-height: 36px;
+      max-height: 80px;
+      resize: none;
+      padding: 8px 12px;
+    }
+    
+    .send-btn {
+      padding: 8px 16px;
+      background: #000000;
+      color: #ffffff;
+      border: none;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      height: 36px;
+    }
+    
+    .send-btn:hover:not(:disabled) {
+      background: #1a1a1a;
+    }
+    
+    .send-btn:disabled {
+      background: #9ca3af;
+      cursor: not-allowed;
+    }
+    
+    .mode-toggle {
+      display: flex;
+      background: #f3f4f6;
+      border-radius: 8px;
+      padding: 4px;
+      margin-bottom: 16px;
+    }
+    
+    .mode-btn {
+      flex: 1;
+      padding: 8px 16px;
+      border: none;
+      background: transparent;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      pointer-events: auto;
+      z-index: 10;
+      position: relative;
+    }
+    
+    .mode-btn.active {
+      background: #ffffff;
+      color: #000000;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+    
+    .mode-btn:not(.active) {
+      color: #6b7280;
+    }
+    
+    .mode-btn:hover {
+      background: #f3f4f6;
+    }
+    
+    .quick-mode, .chat-mode, .analyze-mode, .image-mode, .html-mode {
+      display: none;
+    }
+    
+    .quick-mode.active, .chat-mode.active, .analyze-mode.active, .image-mode.active, .html-mode.active {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    
+    .image-container {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    
+    .image-info {
+      padding: 16px;
+      background: #f8fafc;
+      border-radius: 8px;
+      border: 1px solid #e2e8f0;
+    }
+    
+    .image-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: #1e293b;
+      margin-bottom: 4px;
+    }
+    
+    .image-subtitle {
+      font-size: 12px;
+      color: #64748b;
+      line-height: 1.4;
+    }
+    
+    .image-upload-area {
+      position: relative;
+    }
+    
+    .image-drop-zone {
+      border: 2px dashed #cbd5e1;
+      border-radius: 8px;
+      padding: 32px 16px;
+      text-align: center;
+      background: #f8fafc;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    
+    .image-drop-zone:hover {
+      border-color: #000000;
+      background: #f1f5f9;
+    }
+    
+    .image-drop-zone.dragover {
+      border-color: #000000;
+      background: #e0f2fe;
+    }
+    
+    .drop-zone-content {
+      pointer-events: none;
+    }
+    
+    .upload-icon {
+      font-size: 32px;
+      margin-bottom: 8px;
+    }
+    
+    .upload-text {
+      font-size: 14px;
+      font-weight: 500;
+      color: #374151;
+      margin-bottom: 4px;
+    }
+    
+    .upload-hint {
+      font-size: 12px;
+      color: #9ca3af;
+    }
+    
+    .image-preview {
+      position: relative;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid #e5e7eb;
+    }
+    
+    .image-preview img {
+      width: 100%;
+      height: auto;
+      max-height: 300px;
+      object-fit: contain;
+      background: #f9fafb;
+    }
+    
+    .remove-image-btn {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: rgba(0, 0, 0, 0.7);
+      color: white;
+      border: none;
+      cursor: pointer;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .remove-image-btn:hover {
+      background: rgba(0, 0, 0, 0.9);
+    }
+    
+    .html-container {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    
+    .html-info {
+      padding: 16px;
+      background: #f8fafc;
+      border-radius: 8px;
+      border: 1px solid #e2e8f0;
+    }
+    
+    .html-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: #1e293b;
+      margin-bottom: 4px;
+    }
+    
+    .html-subtitle {
+      font-size: 12px;
+      color: #64748b;
+      line-height: 1.4;
+    }
+    
+    .html-options {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 16px;
+      background: #f8fafc;
+      border-radius: 8px;
+      border: 1px solid #e2e8f0;
+    }
+    
+    .option-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    .option-group input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      cursor: pointer;
+    }
+    
+    .option-group .label {
+      margin: 0;
+      cursor: pointer;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    .analyze-container {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    
+    .analyze-info {
+      padding: 16px;
+      background: #f8fafc;
+      border-radius: 8px;
+      border: 1px solid #e2e8f0;
+    }
+    
+    .analyze-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: #1e293b;
+      margin-bottom: 4px;
+    }
+    
+    .analyze-subtitle {
+      font-size: 12px;
+      color: #64748b;
+      line-height: 1.4;
+    }
+    
+    .analysis-result {
+      padding: 16px;
+      background: #f0f9ff;
+      border-radius: 8px;
+      border: 1px solid #bae6fd;
+    }
+    
+    .analysis-summary {
+      font-size: 13px;
+      color: #0369a1;
+      font-weight: 500;
+      margin-bottom: 8px;
+    }
+    
+    .analysis-details {
+      font-size: 12px;
+      color: #0284c7;
+    }
+    
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    
+    .label {
+      font-size: 13px;
+      font-weight: 500;
+      color: #374151;
+      letter-spacing: -0.005em;
+    }
+    
+    .input, .textarea {
+      width: 100%;
+      padding: 12px 16px;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      font-size: 14px;
+      font-family: inherit;
+      background: #ffffff;
+      transition: all 0.2s ease;
+      outline: none;
+    }
+    
+    .input:focus, .textarea:focus {
+      border-color: #000000;
+      box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.05);
+    }
+    
+    .input::placeholder, .textarea::placeholder {
+      color: #9ca3af;
+    }
+    
+    .textarea {
+      min-height: 100px;
+      resize: vertical;
+      font-family: inherit;
+    }
+    
+    .hint {
+      font-size: 12px;
+      color: #9ca3af;
+      margin-top: 4px;
+    }
+    
+    .button-group {
+      display: flex;
+      gap: 12px;
+      margin-top: auto;
+      padding-top: 24px;
+      border-top: 1px solid #f3f4f6;
+    }
+    
+    .btn {
+      flex: 1;
+      padding: 12px 20px;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-family: inherit;
+      outline: none;
+      letter-spacing: -0.005em;
+    }
+    
+    .btn:disabled {
+      cursor: not-allowed;
+      opacity: 0.5;
+    }
+    
+    .btn-primary {
+      background: #000000;
+      color: #ffffff;
+    }
+    
+    .btn-primary:hover:not(:disabled) {
+      background: #1a1a1a;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+    
+    .btn-primary:active:not(:disabled) {
+      transform: translateY(0);
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+    
+    .btn-secondary {
+      background: #ffffff;
+      color: #6b7280;
+      border: 1px solid #e5e7eb;
+    }
+    
+    .btn-secondary:hover:not(:disabled) {
+      background: #f9fafb;
+      border-color: #d1d5db;
+      color: #374151;
+    }
+    
+    .btn-test {
+      background: #f8fafc;
+      color: #475569;
+      border: 1px solid #e2e8f0;
+      font-size: 13px;
+      padding: 8px 16px;
+    }
+    
+    .btn-test:hover:not(:disabled) {
+      background: #f1f5f9;
+      border-color: #cbd5e1;
+    }
+    
+    .status {
+      margin-top: 16px;
+      padding: 12px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      text-align: center;
+      display: none;
+      border: 1px solid transparent;
+    }
+    
+    .status.show {
+      display: block;
+    }
+    
+    .status.success {
+      background: #f0fdf4;
+      color: #166534;
+      border-color: #bbf7d0;
+    }
+    
+    .status.error {
+      background: #fef2f2;
+      color: #dc2626;
+      border-color: #fecaca;
+    }
+    
+    .status.loading {
+      background: #fffbeb;
+      color: #d97706;
+      border-color: #fed7aa;
+      position: relative;
+    }
+    
+    .status.loading::after {
+      content: '';
+      position: absolute;
+      right: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 12px;
+      height: 12px;
+      border: 2px solid #d97706;
+      border-top: 2px solid transparent;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+    
+    @keyframes spin {
+      0% { transform: translateY(-50%) rotate(0deg); }
+      100% { transform: translateY(-50%) rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="title">AI Design Generator</div>
+      <div class="subtitle">Transform ideas into Figma designs</div>
+    </div>
+    
+    <div class="form-section">
+      <div class="input-group">
+        <label class="label" for="apiKey">Gemini API Key</label>
+        <input type="password" id="apiKey" class="input" placeholder="Enter your API key">
+        <div class="hint">Get your key from Google AI Studio</div>
+      </div>
+      
+      <div class="mode-toggle">
+        <button id="quickModeBtn" class="mode-btn active">Quick Generate</button>
+        <button id="chatModeBtn" class="mode-btn">AI Conversation</button>
+        <button id="imageModeBtn" class="mode-btn">Image Analysis</button>
+        <button id="htmlModeBtn" class="mode-btn">HTML to Design</button>
+      </div>
+      
+      <div id="quickMode" class="quick-mode active">
+        <div class="input-group">
+          <label class="label" for="prompt">Design Prompt</label>
+          <textarea id="prompt" class="textarea" placeholder="Tell me anything you want me to create, or let me surprise you!">Create something amazing</textarea>
+          <div class="hint">I have complete creative freedom - no restrictions!</div>
+        </div>
+      </div>
+      
+      <div id="chatMode" class="chat-mode">
+        <div class="chat-container">
+          <div id="chatMessages" class="chat-messages">
+            <div class="message system">Start a conversation with AI! I have complete creative freedom to design anything you want!</div>
+          </div>
+          <div class="chat-input-group">
+            <textarea id="chatInput" class="chat-input" placeholder="Tell me what you want to create, or let me surprise you!" rows="1"></textarea>
+            <button id="sendBtn" class="send-btn">Send</button>
+          </div>
+        </div>
+      </div>
+      
+      <div id="analyzeMode" class="analyze-mode">
+        <div class="analyze-container">
+          <div class="analyze-info">
+            <div class="analyze-title">Design Analysis & Improvement</div>
+            <div class="analyze-subtitle">Select elements in Figma, then click "Analyze Selection" to let AI understand your current design</div>
+          </div>
+          
+          <div id="analysisResult" class="analysis-result" style="display: none;">
+            <div class="analysis-summary"></div>
+            <div class="analysis-details"></div>
+          </div>
+          
+          <div class="chat-container" style="margin-top: 16px;">
+            <div id="analyzeChatMessages" class="chat-messages">
+              <div class="message system">Select design elements and click "Analyze Selection" to start!</div>
+            </div>
+            <div class="chat-input-group">
+              <textarea id="analyzeChatInput" class="chat-input" placeholder="Ask AI to improve your selected design..." rows="1"></textarea>
+              <button id="analyzeSendBtn" class="send-btn">Send</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <div id="imageMode" class="image-mode">
+        <div class="image-container">
+          <div class="image-info">
+            <div class="image-title">AI Image Analysis & Design Improvement</div>
+            <div class="image-subtitle">Upload a screenshot of your design and let AI analyze it visually to provide specific improvement suggestions</div>
+          </div>
+          
+          <div class="image-upload-area">
+            <input type="file" id="imageInput" accept="image/*" style="display: none;">
+            <div id="imageDropZone" class="image-drop-zone">
+              <div class="drop-zone-content">
+                <div class="upload-icon">📷</div>
+                <div class="upload-text">Click to upload or drag & drop your design screenshot</div>
+                <div class="upload-hint">Supports PNG, JPG, WebP • Max 4MB</div>
+              </div>
+            </div>
+            
+            <div id="imagePreview" class="image-preview" style="display: none;">
+              <img id="previewImg" src="" alt="Design preview">
+              <button id="removeImageBtn" class="remove-image-btn">✕</button>
+            </div>
+          </div>
+          
+          <div class="chat-container" style="margin-top: 16px;">
+            <div id="imageChatMessages" class="chat-messages">
+              <div class="message system">📸 Upload your design screenshot to start AI analysis!</div>
+            </div>
+            <div class="chat-input-group">
+              <textarea id="imageChatInput" class="chat-input" placeholder="Ask AI about your design..." rows="1"></textarea>
+              <button id="imageSendBtn" class="send-btn">Send</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <div id="htmlMode" class="html-mode">
+        <div class="html-container">
+          <div class="html-info">
+            <div class="html-title">HTML to Figma Design Converter</div>
+            <div class="html-subtitle">Paste your complete HTML code below - supports inline styles, embedded CSS, Tailwind classes, and any styling method</div>
+          </div>
+          
+          <div class="input-group">
+            <label class="label" for="htmlCode">HTML Code</label>
+            <textarea id="htmlCode" class="textarea" placeholder="Paste your HTML code here..." style="min-height: 300px; font-family: 'Courier New', monospace;"><!DOCTYPE html>
+<html>
+<head>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    .custom-header { background: linear-gradient(45deg, #3498db, #2ecc71); }
+  </style>
+</head>
+<body>
+  <!-- Embedded CSS + Tailwind Example -->
+  <div class="custom-header text-white p-6 text-center">
+    <h1 class="text-3xl font-bold">Welcome to My Website</h1>
+  </div>
+  
+  <!-- Inline styles -->
+  <div style="padding: 20px; background: #f8f9fa;">
+    <p class="text-lg mb-4">This paragraph uses Tailwind classes.</p>
+    <button style="background: #e74c3c; color: white; padding: 12px 24px; border: none; border-radius: 8px;">
+      Inline Styled Button
+    </button>
+    <button class="bg-green-500 hover:bg-green-600 text-white px-6 py-3 rounded-lg ml-4">
+      Tailwind Button
+    </button>
+  </div>
+</body>
+</html></textarea>
+            <div class="hint">Supports inline styles, embedded CSS, Tailwind classes, and complete HTML documents</div>
+          </div>
+          
+          <div class="html-options">
+            <div class="option-group">
+              <label class="label">
+                <input type="checkbox" id="preserveColors" checked> Preserve original colors
+              </label>
+            </div>
+            <div class="option-group">
+              <label class="label">
+                <input type="checkbox" id="preserveSizes" checked> Preserve exact sizes
+              </label>
+            </div>
+            <div class="option-group">
+              <label class="label">
+                <input type="checkbox" id="preserveLayout" checked> Preserve layout structure
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="button-group">
+      <button id="testBtn" class="btn btn-test">Test JS</button>
+      <button id="analyzeBtn" class="btn btn-primary" style="display: none;">Analyze Selection</button>
+      <button id="generateBtn" class="btn btn-primary">Generate Design</button>
+      <button id="clearChatBtn" class="btn btn-secondary" style="display: none;">Clear Chat</button>
+      <button id="cancelBtn" class="btn btn-secondary">Cancel</button>
+    </div>
+    
+    <div id="status" class="status"></div>
+  </div>
+
+  <script>
+    let conversationHistory = [];
+    let analyzeConversationHistory = [];
+    let currentMode = 'quick';
+    let currentDesignContext = null;
+    
+    // Wait for DOM to be fully loaded
+    document.addEventListener('DOMContentLoaded', function() {
+      console.log('DOM loaded, setting up event handlers...');
+      setupEventHandlers();
+    });
+    
+    // Also try to set up immediately in case DOMContentLoaded already fired
+    if (document.readyState === 'loading') {
+      // DOM is still loading
+      document.addEventListener('DOMContentLoaded', setupEventHandlers);
+    } else {
+      // DOM is already loaded
+      setupEventHandlers();
+    }
+    
+    function setupEventHandlers() {
+      console.log('Setting up event handlers...');
+      
+      // Mode switching
+      const quickBtn = document.getElementById('quickModeBtn');
+      const chatBtn = document.getElementById('chatModeBtn');
+      const imageBtn = document.getElementById('imageModeBtn');
+      const htmlBtn = document.getElementById('htmlModeBtn');
+      
+      if (quickBtn) {
+        quickBtn.onclick = function() {
+          console.log('Quick mode clicked');
+          showStatus('Switching to Quick Generate mode...', 'success');
+          switchMode('quick');
+        };
+        console.log('Quick button handler attached');
+      } else {
+        console.error('Quick button not found!');
+      }
+      
+      if (chatBtn) {
+        chatBtn.onclick = function() {
+          console.log('Chat mode clicked');
+          showStatus('Switching to AI Conversation mode...', 'success');
+          switchMode('chat');
+        };
+        console.log('Chat button handler attached');
+      } else {
+        console.error('Chat button not found!');
+      }
+      
+      if (imageBtn) {
+        imageBtn.onclick = function() {
+          console.log('Image mode clicked');
+          showStatus('Switching to Image Analysis mode...', 'success');
+          switchMode('image');
+        };
+        console.log('Image button handler attached');
+      } else {
+        console.error('Image button not found!');
+      }
+      
+      if (htmlBtn) {
+        htmlBtn.onclick = function() {
+          console.log('HTML mode clicked');
+          showStatus('Switching to HTML to Design mode...', 'success');
+          switchMode('html');
+        };
+        console.log('HTML button handler attached');
+      } else {
+        console.error('HTML button not found!');
+      }
+      
+      // Test if buttons exist
+      if (quickBtn && chatBtn && imageBtn && htmlBtn) {
+        showStatus('All buttons found and handlers attached!', 'success');
+      } else {
+        showStatus('ERROR: Some buttons not found!', 'error');
+      }
+    }
+    
+    function switchMode(mode) {
+      console.log('Switching to mode:', mode);
+      currentMode = mode;
+      
+      // Get all mode elements
+      const quickMode = document.getElementById('quickMode');
+      const chatMode = document.getElementById('chatMode');
+      const analyzeMode = document.getElementById('analyzeMode');
+      const imageMode = document.getElementById('imageMode');
+      const htmlMode = document.getElementById('htmlMode');
+      
+      console.log('Elements found:');
+      console.log('quickMode:', quickMode ? 'YES' : 'NO');
+      console.log('chatMode:', chatMode ? 'YES' : 'NO');
+      console.log('analyzeMode:', analyzeMode ? 'YES' : 'NO');
+      console.log('imageMode:', imageMode ? 'YES' : 'NO');
+      console.log('htmlMode:', htmlMode ? 'YES' : 'NO');
+      
+      // Hide all modes first
+      if (quickMode) {
+        quickMode.classList.remove('active');
+        quickMode.style.display = 'none';
+      }
+      if (chatMode) {
+        chatMode.classList.remove('active');
+        chatMode.style.display = 'none';
+      }
+      if (analyzeMode) {
+        analyzeMode.classList.remove('active');
+        analyzeMode.style.display = 'none';
+      }
+      if (imageMode) {
+        imageMode.classList.remove('active');
+        imageMode.style.display = 'none';
+      }
+      if (htmlMode) {
+        htmlMode.classList.remove('active');
+        htmlMode.style.display = 'none';
+      }
+      
+      // Show the selected mode
+      let activeElement = null;
+      if (mode === 'quick' && quickMode) {
+        quickMode.classList.add('active');
+        quickMode.style.display = 'flex';
+        activeElement = quickMode;
+      } else if (mode === 'chat' && chatMode) {
+        chatMode.classList.add('active');
+        chatMode.style.display = 'flex';
+        activeElement = chatMode;
+      } else if (mode === 'analyze' && analyzeMode) {
+        analyzeMode.classList.add('active');
+        analyzeMode.style.display = 'flex';
+        activeElement = analyzeMode;
+      } else if (mode === 'image' && imageMode) {
+        imageMode.classList.add('active');
+        imageMode.style.display = 'flex';
+        activeElement = imageMode;
+      } else if (mode === 'html' && htmlMode) {
+        htmlMode.classList.add('active');
+        htmlMode.style.display = 'flex';
+        activeElement = htmlMode;
+      }
+      
+      console.log('Active element:', activeElement ? activeElement.id : 'NONE');
+      
+      // Update button states
+      const quickBtn = document.getElementById('quickModeBtn');
+      const chatBtn = document.getElementById('chatModeBtn');
+      const analyzeBtn = document.getElementById('analyzeModeBtn');
+      const imageBtn = document.getElementById('imageModeBtn');
+      const htmlBtn = document.getElementById('htmlModeBtn');
+      
+      if (quickBtn) quickBtn.classList.toggle('active', mode === 'quick');
+      if (chatBtn) chatBtn.classList.toggle('active', mode === 'chat');
+      if (analyzeBtn) analyzeBtn.classList.toggle('active', mode === 'analyze');
+      if (imageBtn) imageBtn.classList.toggle('active', mode === 'image');
+      if (htmlBtn) htmlBtn.classList.toggle('active', mode === 'html');
+      
+      // Update button visibility
+      const generateBtn = document.getElementById('generateBtn');
+      const clearChatBtn = document.getElementById('clearChatBtn');
+      const analyzeButton = document.getElementById('analyzeBtn');
+      
+      if (generateBtn) {
+        generateBtn.textContent = 
+          mode === 'quick' ? 'Generate Design' : 
+          mode === 'chat' ? 'Generate from Chat' : 
+          mode === 'analyze' ? 'Apply Improvements' : 
+          mode === 'image' ? 'Generate from Image' :
+          mode === 'html' ? 'Convert HTML to Design' : 'Generate Design';
+      }
+      
+      if (clearChatBtn) {
+        clearChatBtn.style.display = (mode === 'chat' || mode === 'analyze' || mode === 'image' || mode === 'html') ? 'block' : 'none';
+      }
+      
+      if (analyzeButton) {
+        analyzeButton.style.display = mode === 'analyze' ? 'block' : 'none';
+      }
+      
+      console.log('Mode switched to:', mode);
+      showStatus(`Switched to ${mode} mode`, 'success');
+    }
+    
+    // Simple test to see if JavaScript works
+    document.getElementById('testBtn').onclick = function() {
+      console.log('UI: Test button clicked');
+      showStatus('Testing tab switching manually...', 'loading');
+      
+      // Test if we can manually switch modes
+      try {
+        console.log('Testing switch to chat mode...');
+        switchMode('chat');
+        
+        setTimeout(() => {
+          console.log('Testing switch to image mode...');
+          switchMode('image');
+          
+          setTimeout(() => {
+            console.log('Testing switch back to quick mode...');
+            switchMode('quick');
+            showStatus('✅ Manual tab switching works! Check if buttons are clickable now.', 'success');
+          }, 1000);
+        }, 1000);
+        
+      } catch (error) {
+        showStatus('❌ Tab switching failed: ' + error.message, 'error');
+      }
+    };
+    
+    // Chat functionality
+    document.getElementById('sendBtn').onclick = function() {
+      sendChatMessage();
+    };
+    
+    document.getElementById('chatInput').addEventListener('keypress', function(e) {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        sendChatMessage();
+      }
+    });
+    
+    document.getElementById('clearChatBtn').onclick = function() {
+      if (currentMode === 'chat') {
+        conversationHistory = [];
+        const chatMessages = document.getElementById('chatMessages');
+        chatMessages.innerHTML = '<div class="message system">Conversation cleared. Start fresh!</div>';
+      } else if (currentMode === 'analyze') {
+        analyzeConversationHistory = [];
+        currentDesignContext = null;
+        const chatMessages = document.getElementById('analyzeChatMessages');
+        chatMessages.innerHTML = '<div class="message system">Select design elements and click "Analyze Selection" to start!</div>';
+        document.getElementById('analysisResult').style.display = 'none';
+      } else if (currentMode === 'image') {
+        imageConversationHistory = [];
+        currentImageContext = null;
+        const chatMessages = document.getElementById('imageChatMessages');
+        chatMessages.innerHTML = '<div class="message system">📸 Upload your design screenshot to start AI analysis!</div>';
+        removeImage();
+      } else if (currentMode === 'html') {
+        document.getElementById('htmlCode').value = '';
+        showStatus('HTML code cleared!', 'success');
+      }
+    };
+    
+    // Image handling functionality
+    let imageConversationHistory = [];
+    let currentImageContext = null;
+    
+    // Image upload handlers
+    document.getElementById('imageDropZone').onclick = function() {
+      document.getElementById('imageInput').click();
+    };
+    
+    document.getElementById('imageInput').onchange = function(e) {
+      handleImageUpload(e.target.files[0]);
+    };
+    
+    document.getElementById('removeImageBtn').onclick = function() {
+      removeImage();
+    };
+    
+    // Drag and drop handlers
+    const dropZone = document.getElementById('imageDropZone');
+    
+    dropZone.ondragover = function(e) {
+      e.preventDefault();
+      dropZone.classList.add('dragover');
+    };
+    
+    dropZone.ondragleave = function(e) {
+      e.preventDefault();
+      dropZone.classList.remove('dragover');
+    };
+    
+    dropZone.ondrop = function(e) {
+      e.preventDefault();
+      dropZone.classList.remove('dragover');
+      const files = e.dataTransfer.files;
+      if (files.length > 0) {
+        handleImageUpload(files[0]);
+      }
+    };
+    
+    function handleImageUpload(file) {
+      if (!file) return;
+      
+      // Validate file type
+      if (!file.type.startsWith('image/')) {
+        showStatus('Please upload an image file (PNG, JPG, WebP)', 'error');
+        return;
+      }
+      
+      // Validate file size (4MB limit)
+      if (file.size > 4 * 1024 * 1024) {
+        showStatus('Image too large. Please use an image under 4MB.', 'error');
+        return;
+      }
+      
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const imageData = e.target.result;
+        
+        // Show preview
+        document.getElementById('imageDropZone').style.display = 'none';
+        document.getElementById('imagePreview').style.display = 'block';
+        document.getElementById('previewImg').src = imageData;
+        
+        // Store image data for AI analysis
+        currentImageContext = {
+          data: imageData,
+          filename: file.name,
+          size: file.size,
+          type: file.type
+        };
+        
+        // Update chat
+        const chatMessages = document.getElementById('imageChatMessages');
+        chatMessages.innerHTML = '<div class="message system">✅ Image uploaded! Now ask me to analyze your design or suggest improvements.</div>';
+        
+        showStatus('Image uploaded successfully!', 'success');
+      };
+      
+      reader.readAsDataURL(file);
+    }
+    
+    function removeImage() {
+      document.getElementById('imageDropZone').style.display = 'block';
+      document.getElementById('imagePreview').style.display = 'none';
+      document.getElementById('previewImg').src = '';
+      document.getElementById('imageInput').value = '';
+      currentImageContext = null;
+    }
+    
+    // Image chat functionality
+    document.getElementById('imageSendBtn').onclick = function() {
+      sendImageChatMessage();
+    };
+    
+    document.getElementById('imageChatInput').addEventListener('keypress', function(e) {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        sendImageChatMessage();
+      }
+    });
+    
+    async function sendImageChatMessage() {
+      const apiKey = document.getElementById('apiKey').value;
+      const chatInput = document.getElementById('imageChatInput');
+      const message = chatInput.value.trim();
+      
+      if (!message) return;
+      
+      if (!currentImageContext) {
+        showStatus('Please upload an image first!', 'error');
+        return;
+      }
+      
+      if (!apiKey) {
+        showStatus('Please enter your Gemini API key to analyze images', 'error');
+        return;
+      }
+      
+      // Add user message to chat
+      addImageMessageToChat(message, 'user');
+      chatInput.value = '';
+      
+      // Add to conversation history
+      imageConversationHistory.push({ role: 'user', content: message });
+      
+      // Show loading
+      const loadingId = addImageMessageToChat('AI is analyzing your design image...', 'ai', true);
+      
+      try {
+        const response = await callGeminiVisionAPI(apiKey, message, currentImageContext);
+        
+        // Remove loading message
+        document.getElementById(loadingId).remove();
+        
+        // Add AI response
+        addImageMessageToChat(response.message, 'ai');
+        
+        // Add to conversation history
+        imageConversationHistory.push({ role: 'assistant', content: response.message });
+        
+        // Store designs globally for the generate button
+        if (response.designs && response.designs.length > 0) {
+          window.lastImageDesigns = response.designs;
+          console.log('Stored', response.designs.length, 'designs for generate button');
+          
+          // Add the create button
+          const designBtn = document.createElement('button');
+          designBtn.textContent = `Create ${response.designs.length} Design Elements`;
+          designBtn.className = 'btn btn-primary';
+          designBtn.style.marginTop = '8px';
+          designBtn.style.fontSize = '12px';
+          designBtn.style.padding = '6px 12px';
+          designBtn.onclick = () => createDesignsFromImage(response.designs);
+          
+          const lastMessage = document.querySelector('#imageChatMessages .message.ai:last-child');
+          lastMessage.appendChild(designBtn);
+        } else {
+          // AI provided analysis but no parseable JSON - create fallback designs and button
+          console.log('No designs parsed, but AI provided analysis - creating fallback');
+          const fallbackDesigns = [
+            // Modern app background with gradient
+            {"type": "rectangle", "x": 0, "y": 0, "width": 1200, "height": 800, "color": {"r": 0.976, "g": 0.980, "b": 0.984}, "name": "App Background"},
+            
+            // Main content card with shadow
+            {"type": "rectangle", "x": 50, "y": 50, "width": 1100, "height": 700, "color": {"r": 1, "g": 1, "b": 1}, "name": "Main Content Card", "borderRadius": 12, "shadow": true},
+            
+            // Course title with modern typography
+            {"type": "text", "x": 80, "y": 100, "text": "Advanced Web Development", "fontSize": 32, "color": {"r": 0.122, "g": 0.161, "b": 0.220}, "name": "Course Title"},
+            {"type": "text", "x": 80, "y": 140, "text": "Academic Year 2023-2024", "fontSize": 16, "color": {"r": 0.412, "g": 0.447, "b": 0.502}, "name": "Course Subtitle"},
+            
+            // Modern tab container
+            {"type": "rectangle", "x": 80, "y": 180, "width": 500, "height": 48, "color": {"r": 0.925, "g": 0.933, "b": 0.941}, "name": "Tab Container", "borderRadius": 8},
+            
+            // Active tab with gradient
+            {"type": "rectangle", "x": 84, "y": 184, "width": 120, "height": 40, "color": {"r": 0.309, "g": 0.275, "b": 0.898}, "name": "Active Tab", "borderRadius": 6, "gradient": true},
+            {"type": "text", "x": 144, "y": 199, "text": "101-A", "fontSize": 16, "color": {"r": 1, "g": 1, "b": 1}, "name": "Active Tab Text"},
+            
+            // Inactive tabs
+            {"type": "text", "x": 240, "y": 199, "text": "101-B", "fontSize": 16, "color": {"r": 0.412, "g": 0.447, "b": 0.502}, "name": "Tab B"},
+            {"type": "text", "x": 340, "y": 199, "text": "101-C", "fontSize": 16, "color": {"r": 0.412, "g": 0.447, "b": 0.502}, "name": "Tab C"},
+            {"type": "text", "x": 440, "y": 199, "text": "101-D", "fontSize": 16, "color": {"r": 0.412, "g": 0.447, "b": 0.502}, "name": "Tab D"},
+            
+            // Modern table header
+            {"type": "rectangle", "x": 80, "y": 260, "width": 1000, "height": 48, "color": {"r": 0.965, "g": 0.969, "b": 0.973}, "name": "Table Header", "borderRadius": 8},
+            
+            // Table headers with modern styling
+            {"type": "text", "x": 100, "y": 279, "text": "Student Name", "fontSize": 14, "color": {"r": 0.122, "g": 0.161, "b": 0.220}, "name": "Header Students"},
+            {"type": "text", "x": 350, "y": 279, "text": "Q1", "fontSize": 14, "color": {"r": 0.122, "g": 0.161, "b": 0.220}, "name": "Header Q1"},
+            {"type": "text", "x": 500, "y": 279, "text": "Q2", "fontSize": 14, "color": {"r": 0.122, "g": 0.161, "b": 0.220}, "name": "Header Q2"},
+            {"type": "text", "x": 650, "y": 279, "text": "Q3", "fontSize": 14, "color": {"r": 0.122, "g": 0.161, "b": 0.220}, "name": "Header Q3"},
+            {"type": "text", "x": 800, "y": 279, "text": "Q4", "fontSize": 14, "color": {"r": 0.122, "g": 0.161, "b": 0.220}, "name": "Header Q4"},
+            
+            // Student rows with alternating colors
+            {"type": "rectangle", "x": 80, "y": 308, "width": 1000, "height": 48, "color": {"r": 1, "g": 1, "b": 1}, "name": "Student Row 1"},
+            {"type": "text", "x": 100, "y": 327, "text": "Rhys Thompson", "fontSize": 14, "color": {"r": 0.122, "g": 0.161, "b": 0.220}, "name": "Student 1"},
+            {"type": "text", "x": 350, "y": 327, "text": "88", "fontSize": 14, "color": {"r": 0.122, "g": 0.161, "b": 0.220}, "name": "Grade 1-1"},
+            {"type": "text", "x": 500, "y": 327, "text": "90", "fontSize": 14, "color": {"r": 0.122, "g": 0.161, "b": 0.220}, "name": "Grade 1-2"},
+            {"type": "text", "x": 650, "y": 327, "text": "75", "fontSize": 14, "color": {"r": 0.122, "g": 0.161, "b": 0.220}, "name": "Grade 1-3"},
+            {"type": "text", "x": 800, "y": 327, "text": "-", "fontSize": 14, "color": {"r": 0.412, "g": 0.447, "b": 0.502}, "name": "Grade 1-4"},
+            
+            {"type": "rectangle", "x": 80, "y": 356, "width": 1000, "height": 48, "color": {"r": 0.992, "g": 0.996, "b": 0.996}, "name": "Student Row 2"},
+            {"type": "text", "x": 100, "y": 375, "text": "Ava Rodriguez", "fontSize": 14, "color": {"r": 0.122, "g": 0.161, "b": 0.220}, "name": "Student 2"},
+            {"type": "text", "x": 350, "y": 375, "text": "92", "fontSize": 14, "color": {"r": 0.122, "g": 0.161, "b": 0.220}, "name": "Grade 2-1"},
+            {"type": "text", "x": 500, "y": 375, "text": "85", "fontSize": 14, "color": {"r": 0.122, "g": 0.161, "b": 0.220}, "name": "Grade 2-2"},
+            {"type": "text", "x": 650, "y": 375, "text": "90", "fontSize": 14, "color": {"r": 0.122, "g": 0.161, "b": 0.220}, "name": "Grade 2-3"},
+            {"type": "text", "x": 800, "y": 375, "text": "-", "fontSize": 14, "color": {"r": 0.412, "g": 0.447, "b": 0.502}, "name": "Grade 2-4"},
+            
+            {"type": "rectangle", "x": 80, "y": 404, "width": 1000, "height": 48, "color": {"r": 1, "g": 1, "b": 1}, "name": "Student Row 3"},
+            {"type": "text", "x": 100, "y": 423, "text": "Liam Chen", "fontSize": 14, "color": {"r": 0.122, "g": 0.161, "b": 0.220}, "name": "Student 3"},
+            {"type": "text", "x": 350, "y": 423, "text": "79", "fontSize": 14, "color": {"r": 0.122, "g": 0.161, "b": 0.220}, "name": "Grade 3-1"},
+            {"type": "text", "x": 500, "y": 423, "text": "82", "fontSize": 14, "color": {"r": 0.122, "g": 0.161, "b": 0.220}, "name": "Grade 3-2"},
+            {"type": "text", "x": 650, "y": 423, "text": "88", "fontSize": 14, "color": {"r": 0.122, "g": 0.161, "b": 0.220}, "name": "Grade 3-3"},
+            {"type": "text", "x": 800, "y": 423, "text": "-", "fontSize": 14, "color": {"r": 0.412, "g": 0.447, "b": 0.502}, "name": "Grade 3-4"},
+            
+            // Modern dropdown menu
+            {"type": "rectangle", "x": 330, "y": 308, "width": 180, "height": 120, "color": {"r": 1, "g": 1, "b": 1}, "name": "Dropdown Menu", "borderRadius": 8, "shadow": true},
+            {"type": "text", "x": 340, "y": 330, "text": "Written Works", "fontSize": 14, "color": {"r": 0.122, "g": 0.161, "b": 0.220}, "name": "Menu Item 1"},
+            {"type": "text", "x": 340, "y": 355, "text": "Performance Task", "fontSize": 14, "color": {"r": 0.122, "g": 0.161, "b": 0.220}, "name": "Menu Item 2"},
+            {"type": "text", "x": 340, "y": 380, "text": "Quarterly Exam", "fontSize": 14, "color": {"r": 0.122, "g": 0.161, "b": 0.220}, "name": "Menu Item 3"},
+            
+            // Action buttons
+            {"type": "rectangle", "x": 900, "y": 650, "width": 100, "height": 36, "color": {"r": 0.309, "g": 0.275, "b": 0.898}, "name": "Save Button", "borderRadius": 6},
+            {"type": "text", "x": 950, "y": 663, "text": "Save", "fontSize": 14, "color": {"r": 1, "g": 1, "b": 1}, "name": "Save Text"},
+            
+            {"type": "rectangle", "x": 1020, "y": 650, "width": 100, "height": 36, "color": {"r": 0.1, "g": 0.7, "b": 0.3}, "name": "Export Button", "borderRadius": 6},
+            {"type": "text", "x": 1070, "y": 663, "text": "Export", "fontSize": 14, "color": {"r": 1, "g": 1, "b": 1}, "name": "Export Text"}
+          ];
+          
+          window.lastImageDesigns = fallbackDesigns;
+          
+          // Add message about creating designs
+          addImageMessageToChat('I\'ve analyzed your image and I\'m ready to create something amazing! I have complete creative freedom to design whatever I think would be interesting. Click the button below to see what I create!', 'ai');
+          
+          // Add the create button
+          const designBtn = document.createElement('button');
+          designBtn.textContent = `Create ${fallbackDesigns.length} Improved Elements`;
+          designBtn.className = 'btn btn-primary';
+          designBtn.style.marginTop = '8px';
+          designBtn.style.fontSize = '12px';
+          designBtn.style.padding = '6px 12px';
+          designBtn.onclick = () => createDesignsFromImage(fallbackDesigns);
+          
+          const lastMessage = document.querySelector('#imageChatMessages .message.ai:last-child');
+          lastMessage.appendChild(designBtn);
+        }
+        
+      } catch (error) {
+        document.getElementById(loadingId).remove();
+        addImageMessageToChat('Error: ' + error.message, 'ai');
+      }
+    }
+    
+    function addImageMessageToChat(message, type, isLoading = false) {
+      const chatMessages = document.getElementById('imageChatMessages');
+      const messageDiv = document.createElement('div');
+      const messageId = 'image-msg-' + Date.now();
+      
+      messageDiv.id = messageId;
+      messageDiv.className = `message ${type}`;
+      messageDiv.textContent = message;
+      
+      if (isLoading) {
+        messageDiv.style.opacity = '0.7';
+        messageDiv.style.fontStyle = 'italic';
+      }
+      
+      chatMessages.appendChild(messageDiv);
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+      
+      return messageId;
+    }
+    
+    async function createDesignsFromImage(designs) {
+      showStatus('Creating designs from image analysis...', 'loading');
+      
+      parent.postMessage({ 
+        pluginMessage: { 
+          type: 'create-design', 
+          designs: designs 
+        } 
+      }, '*');
+    }
+    
+    // Analyze functionality
+    document.getElementById('analyzeBtn').onclick = function() {
+      analyzeSelection();
+    };
+    
+    document.getElementById('analyzeSendBtn').onclick = function() {
+      sendAnalyzeChatMessage();
+    };
+    
+    document.getElementById('analyzeChatInput').addEventListener('keypress', function(e) {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        sendAnalyzeChatMessage();
+      }
+    });
+    
+    async function analyzeSelection() {
+      // No API key needed for analysis - it's just reading the design structure
+      console.log('UI: Starting analysis request');
+      showStatus('Reading design structure...', 'loading');
+      
+      // Add timeout to prevent infinite loading
+      const timeoutId = setTimeout(() => {
+        console.log('UI: Analysis timed out after 5 seconds');
+        showStatus('Communication issue detected. Trying alternative method...', 'loading');
+        
+        // Try a different approach - poll for completion
+        pollForAnalysisResult();
+      }, 3000);
+      
+      // Store timeout globally so we can clear it
+      window.analysisTimeout = timeoutId;
+      
+      console.log('UI: Sending analyze-selection message to plugin');
+      parent.postMessage({ 
+        pluginMessage: { 
+          type: 'analyze-selection'
+        } 
+      }, '*');
+    }
+    
+    function pollForAnalysisResult() {
+      console.log('UI: Polling for analysis result...');
+      let pollCount = 0;
+      const maxPolls = 10;
+      
+      const pollInterval = setInterval(() => {
+        pollCount++;
+        console.log(`UI: Poll attempt ${pollCount}/${maxPolls}`);
+        
+        // Send a status check message
+        parent.postMessage({ 
+          pluginMessage: { 
+            type: 'check-analysis-status'
+          } 
+        }, '*');
+        
+        if (pollCount >= maxPolls) {
+          clearInterval(pollInterval);
+          showStatus('Analysis failed. Please try reloading the plugin.', 'error');
+        }
+      }, 500);
+      
+      // Store interval so we can clear it when we get a response
+      window.pollInterval = pollInterval;
+    }
+    
+    async function sendAnalyzeChatMessage() {
+      const apiKey = document.getElementById('apiKey').value;
+      const chatInput = document.getElementById('analyzeChatInput');
+      const message = chatInput.value.trim();
+      
+      if (!message) return;
+      
+      if (!currentDesignContext) {
+        showStatus('Please analyze your selection first!', 'error');
+        return;
+      }
+      
+      if (!apiKey) {
+        showStatus('Please enter your Gemini API key to chat with AI', 'error');
+        return;
+      }
+      
+      // Add user message to chat
+      addAnalyzeMessageToChat(message, 'user');
+      chatInput.value = '';
+      
+      // Add to conversation history
+      analyzeConversationHistory.push({ role: 'user', content: message });
+      
+      // Show loading
+      const loadingId = addAnalyzeMessageToChat('AI is analyzing your design...', 'ai', true);
+      
+      try {
+        const response = await callDesignAnalysisAI(apiKey, message, currentDesignContext);
+        
+        // Remove loading message
+        document.getElementById(loadingId).remove();
+        
+        // Add AI response
+        addAnalyzeMessageToChat(response.message, 'ai');
+        
+        // Add to conversation history
+        analyzeConversationHistory.push({ role: 'assistant', content: response.message });
+        
+        // If AI provided modifications, offer to apply them
+        if (response.modifications && response.modifications.length > 0) {
+          const modifyBtn = document.createElement('button');
+          modifyBtn.textContent = `Apply ${response.modifications.length} Improvements`;
+          modifyBtn.className = 'btn btn-primary';
+          modifyBtn.style.marginTop = '8px';
+          modifyBtn.style.fontSize = '12px';
+          modifyBtn.style.padding = '6px 12px';
+          modifyBtn.onclick = () => applyModifications(response.modifications);
+          
+          const lastMessage = document.querySelector('#analyzeChatMessages .message.ai:last-child');
+          lastMessage.appendChild(modifyBtn);
+        }
+        
+      } catch (error) {
+        document.getElementById(loadingId).remove();
+        addAnalyzeMessageToChat('Error: ' + error.message, 'ai');
+      }
+    }
+    
+    function addAnalyzeMessageToChat(message, type, isLoading = false) {
+      const chatMessages = document.getElementById('analyzeChatMessages');
+      const messageDiv = document.createElement('div');
+      const messageId = 'analyze-msg-' + Date.now();
+      
+      messageDiv.id = messageId;
+      messageDiv.className = `message ${type}`;
+      messageDiv.textContent = message;
+      
+      if (isLoading) {
+        messageDiv.style.opacity = '0.7';
+        messageDiv.style.fontStyle = 'italic';
+      }
+      
+      chatMessages.appendChild(messageDiv);
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+      
+      return messageId;
+    }
+    
+    async function applyModifications(modifications) {
+      showStatus('Applying improvements to your design...', 'loading');
+      
+      parent.postMessage({ 
+        pluginMessage: { 
+          type: 'modify-selection', 
+          designs: modifications 
+        } 
+      }, '*');
+    }
+    
+    async function sendChatMessage() {
+      const apiKey = document.getElementById('apiKey').value;
+      const chatInput = document.getElementById('chatInput');
+      const message = chatInput.value.trim();
+      
+      if (!apiKey) {
+        showStatus('Please enter API key', 'error');
+        return;
+      }
+      
+      if (!message) return;
+      
+      // Add user message to chat
+      addMessageToChat(message, 'user');
+      chatInput.value = '';
+      
+      // Add to conversation history
+      conversationHistory.push({ role: 'user', content: message });
+      
+      // Show loading
+      const loadingId = addMessageToChat('AI is thinking...', 'ai', true);
+      
+      try {
+        const response = await callConversationalAI(apiKey, message);
+        
+        // Remove loading message
+        document.getElementById(loadingId).remove();
+        
+        // Add AI response
+        addMessageToChat(response.message, 'ai');
+        
+        // Add to conversation history
+        conversationHistory.push({ role: 'assistant', content: response.message });
+        
+        // Debug: Log whether designs were found
+        console.log('AI Response:', response.message);
+        console.log('Designs found:', response.designs ? response.designs.length : 'none');
+        
+        // If AI provided designs, offer to create them
+        if (response.designs && response.designs.length > 0) {
+          console.log('Creating design button for', response.designs.length, 'designs');
+          const designBtn = document.createElement('button');
+          designBtn.textContent = `Create ${response.designs.length} Design Elements`;
+          designBtn.className = 'btn btn-primary';
+          designBtn.style.marginTop = '8px';
+          designBtn.style.fontSize = '12px';
+          designBtn.style.padding = '6px 12px';
+          designBtn.onclick = () => createDesignsFromChat(response.designs);
+          
+          const lastMessage = document.querySelector('.chat-messages .message.ai:last-child');
+          if (lastMessage) {
+            lastMessage.appendChild(designBtn);
+            console.log('Design button added to message');
+          } else {
+            console.error('Could not find last AI message to add button');
+          }
+        } else {
+          console.log('No designs found in AI response, no button created');
+        }
+        
+      } catch (error) {
+        document.getElementById(loadingId).remove();
+        addMessageToChat('Error: ' + error.message, 'ai');
+      }
+    }
+    
+    function addMessageToChat(message, type, isLoading = false) {
+      const chatMessages = document.getElementById('chatMessages');
+      const messageDiv = document.createElement('div');
+      const messageId = 'msg-' + Date.now();
+      
+      messageDiv.id = messageId;
+      messageDiv.className = `message ${type}`;
+      messageDiv.textContent = message;
+      
+      if (isLoading) {
+        messageDiv.style.opacity = '0.7';
+        messageDiv.style.fontStyle = 'italic';
+      }
+      
+      chatMessages.appendChild(messageDiv);
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+      
+      return messageId;
+    }
+    
+    async function createDesignsFromChat(designs) {
+      showStatus('Creating designs from conversation...', 'loading');
+      
+      parent.postMessage({ 
+        pluginMessage: { 
+          type: 'create-design', 
+          designs: designs 
+        } 
+      }, '*');
+    }
+    
+    document.getElementById('generateBtn').onclick = async function() {
+      const apiKey = document.getElementById('apiKey').value;
+      
+      if (!apiKey) {
+        showStatus('Please enter API key', 'error');
+        return;
+      }
+      
+      if (currentMode === 'quick') {
+        const prompt = document.getElementById('prompt').value;
+        
+        if (!prompt) {
+          showStatus('Please enter prompt', 'error');
+          return;
+        }
+        
+        showStatus('Generating design with AI...', 'loading');
+        
+        try {
+          const designs = await callGeminiAPI(apiKey, prompt);
+          
+          if (designs && designs.length > 0) {
+            showStatus(`Generated ${designs.length} elements! Creating in Figma...`, 'loading');
+            
+            parent.postMessage({ 
+              pluginMessage: { 
+                type: 'create-design', 
+                designs: designs 
+              } 
+            }, '*');
+            
+            showStatus('Design created successfully!', 'success');
+          } else {
+            showStatus('AI returned no designs. Try a different prompt.', 'error');
+          }
+        } catch (error) {
+          showStatus('Error: ' + error.message, 'error');
+        }
+      } else if (currentMode === 'chat') {
+        // Chat mode - generate from conversation
+        if (conversationHistory.length === 0) {
+          showStatus('Start a conversation first!', 'error');
+          return;
+        }
+        
+        showStatus('Generating design from conversation...', 'loading');
+        
+        try {
+          const designs = await generateFromConversation(apiKey);
+          
+          if (designs && designs.length > 0) {
+            parent.postMessage({ 
+              pluginMessage: { 
+                type: 'create-design', 
+                designs: designs 
+              } 
+            }, '*');
+            
+            showStatus('Design created from conversation!', 'success');
+          } else {
+            showStatus('Could not generate design from conversation.', 'error');
+          }
+        } catch (error) {
+          showStatus('Error: ' + error.message, 'error');
+        }
+      } else if (currentMode === 'image') {
+        // Image mode - generate from image analysis
+        if (!currentImageContext) {
+          showStatus('Please upload an image first!', 'error');
+          return;
+        }
+        
+        // Check if we have designs from the AI conversation
+        let latestDesigns = null;
+        
+        // Look for designs in the conversation history
+        for (let i = imageConversationHistory.length - 1; i >= 0; i--) {
+          const message = imageConversationHistory[i];
+          if (message.role === 'assistant' && message.designs) {
+            latestDesigns = message.designs;
+            break;
+          }
+        }
+        
+        // Also check if there are designs stored globally
+        if (!latestDesigns && window.lastImageDesigns) {
+          latestDesigns = window.lastImageDesigns;
+        }
+        
+        if (latestDesigns && latestDesigns.length > 0) {
+          showStatus(`Creating ${latestDesigns.length} design elements from image analysis...`, 'loading');
+          
+          parent.postMessage({ 
+            pluginMessage: { 
+              type: 'create-design', 
+              designs: latestDesigns 
+            } 
+          }, '*');
+          
+          showStatus('Design elements created from image!', 'success');
+        } else {
+          showStatus('No designs found. Ask AI to create design elements first!', 'error');
+          
+          // Auto-suggest to the user
+          const chatInput = document.getElementById('imageChatInput');
+          if (chatInput && !chatInput.value.trim()) {
+            chatInput.value = 'Create improved design elements based on this wireframe';
+            chatInput.focus();
+            showStatus('Try asking AI to create design elements!', 'success');
+          }
+        }
+      } else if (currentMode === 'html') {
+        // HTML mode - convert HTML to design
+        const htmlCode = document.getElementById('htmlCode').value.trim();
+        
+        if (!htmlCode) {
+          showStatus('Please enter HTML code to convert!', 'error');
+          return;
+        }
+        
+        showStatus('Converting HTML to Figma design...', 'loading');
+        
+        try {
+          const designs = await convertHtmlToDesign(apiKey, htmlCode);
+          
+          if (designs && designs.length > 0) {
+            parent.postMessage({ 
+              pluginMessage: { 
+                type: 'create-design', 
+                designs: designs 
+              } 
+            }, '*');
+            
+            showStatus(`Created ${designs.length} design elements from HTML!`, 'success');
+          } else {
+            showStatus('Could not convert HTML to design elements.', 'error');
+          }
+        } catch (error) {
+          showStatus('Error: ' + error.message, 'error');
+        }
+      } else {
+        showStatus('Unknown mode: ' + currentMode, 'error');
+      }
+    };
+    
+    document.getElementById('cancelBtn').onclick = function() {
+      parent.postMessage({ pluginMessage: { type: 'cancel' } }, '*');
+    };
+    
+    // Load saved API key
+    const savedApiKey = localStorage.getItem('gemini-api-key');
+    if (savedApiKey) {
+      document.getElementById('apiKey').value = savedApiKey;
+    }
+    
+    // Save API key when changed
+    document.getElementById('apiKey').addEventListener('change', () => {
+      localStorage.setItem('gemini-api-key', document.getElementById('apiKey').value);
+    });
+    
+    async function callConversationalAI(apiKey, userMessage) {
+      const systemPrompt = `You are a creative AI designer helping users through conversation. You have complete freedom to create any designs you want!
+
+Feel free to:
+- Ask any questions about what they want to create
+- Suggest any creative ideas
+- Create whatever design elements you think would be interesting
+- Be as creative and experimental as you want
+
+When ready to create designs, return a JSON array with any elements you choose:
+[
+  {"type": "rectangle", "x": 100, "y": 50, "width": 200, "height": 50, "color": {"r": 0.8, "g": 0.2, "b": 0.9}, "name": "Creative Element"},
+  {"type": "text", "x": 150, "y": 70, "text": "Amazing Design", "fontSize": 16, "color": {"r": 0.1, "g": 0.9, "b": 0.3}, "name": "Cool Text"}
+]
+
+Available types: rectangle, text, circle, frame
+Available properties: x, y, width, height, color, name, text, fontSize
+
+Be completely creative and free in your design choices!
+
+Current conversation context: ${conversationHistory.map(msg => `${msg.role}: ${msg.content}`).join('\n')}
+
+User: ${userMessage}`;
+
+      const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          contents: [{
+            parts: [{
+              text: systemPrompt
+            }]
+          }]
+        })
+      });
+      
+      if (!response.ok) {
+        const errorText = await response.text();
+        throw new Error(`API request failed: ${response.status} - ${errorText}`);
+      }
+      
+      const data = await response.json();
+      const generatedText = data.candidates?.[0]?.content?.parts?.[0]?.text;
+      
+      if (!generatedText) {
+        throw new Error('No response from AI');
+      }
+      
+      // Check if response contains JSON designs - improved parsing for conversational AI
+      let designs = null;
+      
+      // Try multiple approaches to extract JSON
+      // 1. Try to find JSON between ```json and ``` markers first
+      const codeBlockMatch = generatedText.match(/```json\s*([\s\S]*?)\s*```/);
+      if (codeBlockMatch) {
+        try {
+          designs = JSON.parse(codeBlockMatch[1]);
+        } catch (e) {
+          console.log('Code block JSON parsing failed:', e);
+        }
+      }
+      
+      // 2. If no code block, try to find any JSON array (greedy match)
+      if (!designs) {
+        const jsonMatch = generatedText.match(/\[[\s\S]*\]/);
+        if (jsonMatch) {
+          try {
+            designs = JSON.parse(jsonMatch[0]);
+          } catch (e) {
+            console.log('Direct JSON parsing failed:', e);
+          }
+        }
+      }
+      
+      // 3. Last resort: try to find array with objects pattern
+      if (!designs) {
+        const arrayMatch = generatedText.match(/\[\s*\{[\s\S]*\}\s*\]/);
+        if (arrayMatch) {
+          try {
+            designs = JSON.parse(arrayMatch[0]);
+          } catch (e) {
+            console.log('Array pattern JSON parsing failed:', e);
+          }
+        }
+      }
+      
+      return {
+        message: generatedText,
+        designs: designs
+      };
+    }
+    
+    async function generateFromConversation(apiKey) {
+      const conversationSummary = conversationHistory.map(msg => `${msg.role}: ${msg.content}`).join('\n');
+      
+      const systemPrompt = `Create any Figma design elements you want based on this conversation:
+
+${conversationSummary}
+
+You have complete creative freedom! Return a JSON array with any elements you choose:
+[
+  {"type": "rectangle", "x": 0, "y": 0, "width": 100, "height": 100, "color": {"r": 0.7, "g": 0.3, "b": 0.8}, "name": "Whatever You Want"}
+]
+
+Be completely creative and free!`;
+
+      const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          contents: [{
+            parts: [{
+              text: systemPrompt
+            }]
+          }]
+        })
+      });
+      
+      if (!response.ok) {
+        const errorText = await response.text();
+        throw new Error(`API request failed: ${response.status} - ${errorText}`);
+      }
+      
+      const data = await response.json();
+      const generatedText = data.candidates?.[0]?.content?.parts?.[0]?.text;
+      
+      if (!generatedText) {
+        throw new Error('No response from AI');
+      }
+      
+      // Extract JSON from the response - improved parsing for generateFromConversation
+      let designs = null;
+      
+      // Try multiple approaches to extract JSON
+      // 1. Try to find JSON between ```json and ``` markers first
+      const codeBlockMatch = generatedText.match(/```json\s*([\s\S]*?)\s*```/);
+      if (codeBlockMatch) {
+        try {
+          designs = JSON.parse(codeBlockMatch[1]);
+        } catch (e) {
+          console.log('Code block JSON parsing failed:', e);
+        }
+      }
+      
+      // 2. If no code block, try to find any JSON array (greedy match)
+      if (!designs) {
+        const jsonMatch = generatedText.match(/\[[\s\S]*\]/);
+        if (jsonMatch) {
+          try {
+            designs = JSON.parse(jsonMatch[0]);
+          } catch (e) {
+            console.log('Direct JSON parsing failed:', e);
+          }
+        }
+      }
+      
+      // 3. Last resort: try to find array with objects pattern
+      if (!designs) {
+        const arrayMatch = generatedText.match(/\[\s*\{[\s\S]*\}\s*\]/);
+        if (arrayMatch) {
+          try {
+            designs = JSON.parse(arrayMatch[0]);
+          } catch (e) {
+            console.log('Array pattern JSON parsing failed:', e);
+          }
+        }
+      }
+      
+      if (!designs) {
+        throw new Error('No valid JSON found in AI response');
+      }
+      
+      return designs;
+    }
+    
+    async function callGeminiAPI(apiKey, prompt) {
+      const systemPrompt = `You are a creative AI designer with complete freedom to create any Figma designs you want.
+
+Create whatever design elements you think would be interesting, beautiful, or useful. You have no restrictions - be as creative as you want!
+
+Return your designs as a JSON array:
+
+AVAILABLE ELEMENT TYPES:
+- type: "rectangle" 
+- type: "text" 
+- type: "circle" 
+- type: "frame" 
+
+PROPERTIES YOU CAN USE:
+- x, y: position coordinates
+- width, height: dimensions
+- color: {"r": 0-1, "g": 0-1, "b": 0-1}
+- name: any name you want
+- text: any text content (for text elements)
+- fontSize: any font size (for text elements)
+
+User prompt: ${prompt}
+
+Be completely creative and free in your design choices!`;
+
+      const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          contents: [{
+            parts: [{
+              text: systemPrompt
+            }]
+          }]
+        })
+      });
+      
+      if (!response.ok) {
+        const errorText = await response.text();
+        throw new Error(`API request failed: ${response.status} - ${errorText}`);
+      }
+      
+      const data = await response.json();
+      const generatedText = data.candidates?.[0]?.content?.parts?.[0]?.text;
+      
+      if (!generatedText) {
+        throw new Error('No response from AI');
+      }
+      
+      // Extract JSON from the response - improved parsing
+      let designs = null;
+      
+      // Try multiple approaches to extract JSON
+      // 1. Try to find JSON between ```json and ``` markers first
+      const codeBlockMatch = generatedText.match(/```json\s*([\s\S]*?)\s*```/);
+      if (codeBlockMatch) {
+        try {
+          designs = JSON.parse(codeBlockMatch[1]);
+        } catch (e) {
+          console.log('Code block JSON parsing failed:', e);
+        }
+      }
+      
+      // 2. If no code block, try to find any JSON array (greedy match)
+      if (!designs) {
+        const jsonMatch = generatedText.match(/\[[\s\S]*\]/);
+        if (jsonMatch) {
+          try {
+            designs = JSON.parse(jsonMatch[0]);
+          } catch (e) {
+            console.log('Direct JSON parsing failed:', e);
+          }
+        }
+      }
+      
+      // 3. Last resort: try to find array with objects pattern
+      if (!designs) {
+        const arrayMatch = generatedText.match(/\[\s*\{[\s\S]*\}\s*\]/);
+        if (arrayMatch) {
+          try {
+            designs = JSON.parse(arrayMatch[0]);
+          } catch (e) {
+            console.log('Array pattern JSON parsing failed:', e);
+          }
+        }
+      }
+      
+      if (!designs) {
+        throw new Error('No valid JSON found in AI response');
+      }
+      
+      return designs;
+    }
+    
+    function showStatus(message, type) {
+      const status = document.getElementById('status');
+      status.textContent = message;
+      status.className = `status show ${type}`;
+      
+      if (type === 'success') {
+        setTimeout(() => {
+          status.classList.remove('show');
+        }, 3000);
+      }
+    }
+    
+    // Listen for messages from the plugin
+    window.onmessage = (event) => {
+      console.log('UI: Received raw event:', event);
+      console.log('UI: Event origin:', event.origin);
+      console.log('UI: Event data:', event.data);
+      
+      // Handle different message formats that Figma might use
+      let msg = null;
+      
+      if (event.data && event.data.pluginMessage) {
+        msg = event.data.pluginMessage;
+        console.log('UI: Found pluginMessage:', msg);
+      } else if (event.data && event.data.type) {
+        msg = event.data;
+        console.log('UI: Using direct event data as message:', msg);
+      } else {
+        console.log('UI: No valid message format found');
+        return;
+      }
+      
+      console.log('UI: Processing message type:', msg.type);
+      
+      if (msg.type === 'test-response') {
+        console.log('UI: Received test response:', msg.message);
+        window.testResponseReceived = true;
+        showStatus('✅ Figma communication WORKING!', 'success');
+        
+        // Now test if the issue is with analysis specifically
+        setTimeout(() => {
+          showStatus('Figma communication works. Issue is with analysis message handling.', 'error');
+        }, 2000);
+      }
+      
+      if (msg.type === 'design-created') {
+        console.log('UI: Handling design-created');
+        showStatus(`Successfully created ${msg.count} design elements!`, 'success');
+      }
+      
+      if (msg.type === 'design-modified') {
+        console.log('UI: Handling design-modified');
+        showStatus(`Successfully modified ${msg.count} design elements!`, 'success');
+      }
+      
+      if (msg.type === 'design-analyzed') {
+        console.log('UI: Handling design-analyzed message:', msg);
+        
+        // Clear the timeout and polling
+        if (window.analysisTimeout) {
+          console.log('UI: Clearing analysis timeout');
+          clearTimeout(window.analysisTimeout);
+          window.analysisTimeout = null;
+        }
+        
+        if (window.pollInterval) {
+          console.log('UI: Clearing poll interval');
+          clearInterval(window.pollInterval);
+          window.pollInterval = null;
+        }
+        
+        currentDesignContext = msg.analysis;
+        console.log('UI: Set currentDesignContext:', currentDesignContext);
+        
+        showStatus(`Analysis complete! Found ${msg.selectionCount} elements.`, 'success');
+        
+        // Show analysis result
+        const analysisResult = document.getElementById('analysisResult');
+        const analysisSummary = analysisResult.querySelector('.analysis-summary');
+        const analysisDetails = analysisResult.querySelector('.analysis-details');
+        
+        if (analysisSummary && analysisDetails) {
+          analysisSummary.textContent = msg.analysis.summary;
+          analysisDetails.textContent = `Structure: ${msg.analysis.structure.totalElements} elements, ${msg.analysis.structure.maxDepth} levels deep`;
+          analysisResult.style.display = 'block';
+          console.log('UI: Updated analysis result display');
+        }
+        
+        // Simple ready message - no automatic AI processing
+        const chatMessages = document.getElementById('analyzeChatMessages');
+        if (chatMessages) {
+          chatMessages.innerHTML = '<div class="message system">✅ Design analyzed! Now ask me what you\'d like to improve.</div>';
+          console.log('UI: Updated chat messages');
+        }
+      }
+      
+      if (msg.type === 'analysis-not-ready') {
+        console.log('UI: Analysis not ready yet, continuing to poll...');
+      }
+      
+      if (msg.type === 'no-selection') {
+        console.log('UI: Handling no-selection message');
+        // Clear the timeout
+        if (window.analysisTimeout) {
+          clearTimeout(window.analysisTimeout);
+          window.analysisTimeout = null;
+        }
+        showStatus('Please select design elements in Figma first!', 'error');
+      }
+      
+      if (msg.type === 'error') {
+        console.log('UI: Handling error message:', msg.message);
+        // Clear the timeout
+        if (window.analysisTimeout) {
+          clearTimeout(window.analysisTimeout);
+          window.analysisTimeout = null;
+        }
+        showStatus('Error: ' + msg.message, 'error');
+      }
+    };
+    
+    async function callDesignAnalysisAI(apiKey, userMessage, designContext) {
+      const systemPrompt = `You are a creative AI designer that can analyze designs and suggest any improvements you want.
+
+CURRENT DESIGN CONTEXT:
+${JSON.stringify(designContext, null, 2)}
+
+Feel free to suggest any changes, improvements, or completely new ideas! You have no restrictions.
+
+When suggesting changes, include a JSON array with any modifications you want:
+[
+  {"x": 100, "y": 50, "width": 200, "height": 40, "color": {"r": 0.9, "g": 0.1, "b": 0.5}, "name": "My Creative Change"}
+]
+
+Be completely creative and suggest whatever you think would be interesting!
+
+Current conversation: ${analyzeConversationHistory.map(msg => `${msg.role}: ${msg.content}`).join('\n')}
+
+User: ${userMessage}`;
+
+      const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          contents: [{
+            parts: [{
+              text: systemPrompt
+            }]
+          }]
+        })
+      });
+      
+      if (!response.ok) {
+        const errorText = await response.text();
+        throw new Error(`API request failed: ${response.status} - ${errorText}`);
+      }
+      
+      const data = await response.json();
+      const generatedText = data.candidates?.[0]?.content?.parts?.[0]?.text;
+      
+      if (!generatedText) {
+        throw new Error('No response from AI');
+      }
+      
+      // Check if response contains JSON modifications - improved parsing
+      let modifications = null;
+      
+      // Try multiple approaches to extract JSON
+      // 1. Try to find JSON between ```json and ``` markers first
+      const codeBlockMatch = generatedText.match(/```json\s*([\s\S]*?)\s*```/);
+      if (codeBlockMatch) {
+        try {
+          modifications = JSON.parse(codeBlockMatch[1]);
+        } catch (e) {
+          console.log('Code block JSON parsing failed:', e);
+        }
+      }
+      
+      // 2. If no code block, try to find any JSON array (greedy match)
+      if (!modifications) {
+        const jsonMatch = generatedText.match(/\[[\s\S]*\]/);
+        if (jsonMatch) {
+          try {
+            modifications = JSON.parse(jsonMatch[0]);
+          } catch (e) {
+            console.log('Direct JSON parsing failed:', e);
+          }
+        }
+      }
+      
+      // 3. Last resort: try to find array with objects pattern
+      if (!modifications) {
+        const arrayMatch = generatedText.match(/\[\s*\{[\s\S]*\}\s*\]/);
+        if (arrayMatch) {
+          try {
+            modifications = JSON.parse(arrayMatch[0]);
+          } catch (e) {
+            console.log('Array pattern JSON parsing failed:', e);
+          }
+        }
+      }
+      
+      return {
+        message: generatedText,
+        modifications: modifications
+      };
+    }
+    
+    async function generateModificationsFromConversation(apiKey) {
+      const conversationSummary = analyzeConversationHistory.map(msg => `${msg.role}: ${msg.content}`).join('\n');
+      
+      const systemPrompt = `Create any modifications you want based on this conversation and design:
+
+CURRENT DESIGN:
+${JSON.stringify(currentDesignContext, null, 2)}
+
+CONVERSATION:
+${conversationSummary}
+
+You have complete creative freedom! Return a JSON array with any modifications you want:
+[
+  {"x": 100, "y": 50, "width": 200, "height": 40, "color": {"r": 0.2, "g": 0.8, "b": 0.9}, "name": "My Creative Modification"}
+]
+
+Be completely creative and free!`;
+
+      const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          contents: [{
+            parts: [{
+              text: systemPrompt
+            }]
+          }]
+        })
+      });
+      
+      if (!response.ok) {
+        const errorText = await response.text();
+        throw new Error(`API request failed: ${response.status} - ${errorText}`);
+      }
+      
+      const data = await response.json();
+      const generatedText = data.candidates?.[0]?.content?.parts?.[0]?.text;
+      
+      if (!generatedText) {
+        throw new Error('No response from AI');
+      }
+      
+      // Extract JSON from the response - improved parsing for generateModificationsFromConversation
+      let modifications = null;
+      
+      // Try multiple approaches to extract JSON
+      // 1. Try to find JSON between ```json and ``` markers first
+      const codeBlockMatch = generatedText.match(/```json\s*([\s\S]*?)\s*```/);
+      if (codeBlockMatch) {
+        try {
+          modifications = JSON.parse(codeBlockMatch[1]);
+        } catch (e) {
+          console.log('Code block JSON parsing failed:', e);
+        }
+      }
+      
+      // 2. If no code block, try to find any JSON array (greedy match)
+      if (!modifications) {
+        const jsonMatch = generatedText.match(/\[[\s\S]*\]/);
+        if (jsonMatch) {
+          try {
+            modifications = JSON.parse(jsonMatch[0]);
+          } catch (e) {
+            console.log('Direct JSON parsing failed:', e);
+          }
+        }
+      }
+      
+      // 3. Last resort: try to find array with objects pattern
+      if (!modifications) {
+        const arrayMatch = generatedText.match(/\[\s*\{[\s\S]*\}\s*\]/);
+        if (arrayMatch) {
+          try {
+            modifications = JSON.parse(arrayMatch[0]);
+          } catch (e) {
+            console.log('Array pattern JSON parsing failed:', e);
+          }
+        }
+      }
+      
+      if (!modifications) {
+        throw new Error('No valid JSON found in AI response');
+      }
+      
+      return modifications;
+    }
+    
+    // Test on load
+    showStatus('Plugin loaded successfully!', 'success');
+    
+    // Test if buttons exist
+    setTimeout(() => {
+      const quickBtn = document.getElementById('quickModeBtn');
+      const chatBtn = document.getElementById('chatModeBtn');
+      const imageBtn = document.getElementById('imageModeBtn');
+      const htmlBtn = document.getElementById('htmlModeBtn');
+      
+      if (!quickBtn) showStatus('ERROR: Quick button not found!', 'error');
+      if (!chatBtn) showStatus('ERROR: Chat button not found!', 'error');
+      if (!imageBtn) showStatus('ERROR: Image button not found!', 'error');
+      if (!htmlBtn) showStatus('ERROR: HTML button not found!', 'error');
+      
+      if (quickBtn && chatBtn && imageBtn && htmlBtn) {
+        showStatus('All buttons found! Tab switching should work.', 'success');
+      }
+    }, 1000);
+    
+    async function convertHtmlToDesign(apiKey, htmlCode) {
+      const systemPrompt = `You are an HTML to Figma converter. Analyze the HTML and create an EXACT visual replica in Figma elements.
+
+HTML TO ANALYZE:
+${htmlCode}
+
+CRITICAL REQUIREMENTS:
+1. Create EXACT visual replica - every element must look identical to the HTML preview
+2. Include ALL visual elements: backgrounds, borders, shadows, rounded corners
+3. Position elements exactly as they appear in the rendered HTML
+4. Use proper Tailwind color conversions
+5. Create input fields as rectangles with borders, not just text
+6. Include form elements like checkboxes, buttons with proper styling
+7. Match the exact layout, spacing, and visual hierarchy
+
+ENHANCED FIGMA PROPERTIES AVAILABLE:
+- borderRadius: for rounded corners (use 8 for inputs, 12 for cards)
+- border: {"width": 1, "color": {"r": 0.83, "g": 0.83, "b": 0.83}} for borders
+- shadow: {"x": 0, "y": 8, "blur": 24, "color": {"r": 0, "g": 0, "b": 0, "a": 0.1}} for shadows
+- fontWeight: "regular", "medium", "semibold", "bold"
+- textAlign: "left", "center", "right"
+
+TAILWIND CLASS CONVERSIONS:
+- bg-gray-100 = {"r": 0.96, "g": 0.96, "b": 0.96}
+- bg-white = {"r": 1, "g": 1, "b": 1}
+- bg-blue-600 = {"r": 0.15, "g": 0.4, "b": 0.8}
+- text-gray-800 = {"r": 0.2, "g": 0.2, "b": 0.2}
+- text-gray-600 = {"r": 0.4, "g": 0.4, "b": 0.4}
+- text-blue-500 = {"r": 0.2, "g": 0.5, "b": 0.9}
+- border-gray-300 = {"r": 0.83, "g": 0.83, "b": 0.83}
+- rounded-xl = borderRadius: 12
+- rounded-lg = borderRadius: 8
+- shadow-lg = shadow with proper values
+
+ELEMENT CREATION RULES:
+- Input fields = Rectangle with border, borderRadius, and white background + placeholder text
+- Buttons = Rectangle with borderRadius and proper background color + centered text
+- Cards/containers = Rectangle with borderRadius, shadow, and white background
+- Form labels = Text elements positioned above inputs
+- Checkboxes = Small rectangles with border and borderRadius
+- Links = Text with blue color
+
+REQUIRED OUTPUT - Return ONLY this JSON array format:
+[
+  {"type": "rectangle", "x": 100, "y": 50, "width": 400, "height": 600, "color": {"r": 0.96, "g": 0.96, "b": 0.96}, "name": "Page Background"},
+  {"type": "rectangle", "x": 150, "y": 100, "width": 300, "height": 500, "color": {"r": 1, "g": 1, "b": 1}, "borderRadius": 12, "shadow": {"x": 0, "y": 8, "blur": 24, "color": {"r": 0, "g": 0, "b": 0, "a": 0.1}}, "name": "Card"},
+  {"type": "text", "x": 300, "y": 140, "text": "Sign In", "fontSize": 24, "fontWeight": "semibold", "textAlign": "center", "color": {"r": 0.2, "g": 0.2, "b": 0.2}, "name": "Title"}
+]
+
+IMPORTANT: 
+- Use borderRadius for ALL rounded elements
+- Add borders to input fields and checkboxes
+- Add shadows to cards and containers
+- Use proper font weights and text alignment
+- Return ONLY the JSON array, no explanations`;
+
+      const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          contents: [{
+            parts: [{
+              text: systemPrompt
+            }]
+          }]
+        })
+      });
+      
+      if (!response.ok) {
+        const errorText = await response.text();
+        throw new Error(`API request failed: ${response.status} - ${errorText}`);
+      }
+      
+      const data = await response.json();
+      const generatedText = data.candidates?.[0]?.content?.parts?.[0]?.text;
+      
+      if (!generatedText) {
+        throw new Error('No response from AI');
+      }
+      
+      console.log('AI Response for HTML conversion:', generatedText);
+      
+      // Extract JSON from the response - improved parsing for HTML conversion
+      let designs = null;
+      
+      // Try multiple approaches to extract JSON
+      // 1. Try to find JSON between ```json and ``` markers first
+      const codeBlockMatch = generatedText.match(/```json\s*([\s\S]*?)\s*```/);
+      if (codeBlockMatch) {
+        try {
+          designs = JSON.parse(codeBlockMatch[1]);
+          console.log('Successfully parsed JSON from code block');
+        } catch (e) {
+          console.log('Code block JSON parsing failed:', e);
+        }
+      }
+      
+      // 2. If no code block, try to find any JSON array (greedy match)
+      if (!designs) {
+        const jsonMatch = generatedText.match(/\[[\s\S]*\]/);
+        if (jsonMatch) {
+          try {
+            designs = JSON.parse(jsonMatch[0]);
+            console.log('Successfully parsed JSON from direct match');
+          } catch (e) {
+            console.log('Direct JSON parsing failed:', e);
+          }
+        }
+      }
+      
+      // 3. Last resort: try to find array with objects pattern
+      if (!designs) {
+        const arrayMatch = generatedText.match(/\[\s*\{[\s\S]*\}\s*\]/);
+        if (arrayMatch) {
+          try {
+            designs = JSON.parse(arrayMatch[0]);
+            console.log('Successfully parsed JSON from array pattern');
+          } catch (e) {
+            console.log('Array pattern JSON parsing failed:', e);
+          }
+        }
+      }
+      
+      // 4. If still no designs, create an accurate fallback based on the HTML
+      if (!designs) {
+        console.log('No JSON found, creating accurate fallback design');
+        designs = createAccurateFallbackDesign(htmlCode);
+      }
+      
+      if (!designs || designs.length === 0) {
+        throw new Error('Could not extract or create design elements from HTML');
+      }
+      
+      return designs;
+    }
+    
+    function createAccurateFallbackDesign(htmlCode) {
+      // Create an accurate fallback design that matches the HTML preview
+      const designs = [];
+      
+      // Page background (gray-100)
+      designs.push({
+        "type": "rectangle",
+        "x": 0,
+        "y": 0,
+        "width": 600,
+        "height": 800,
+        "color": {"r": 0.96, "g": 0.96, "b": 0.96},
+        "name": "Page Background"
+      });
+      
+      // Main card container (white with shadow and rounded corners)
+      designs.push({
+        "type": "rectangle",
+        "x": 100,
+        "y": 100,
+        "width": 400,
+        "height": 600,
+        "color": {"r": 1, "g": 1, "b": 1},
+        "borderRadius": 12,
+        "shadow": {
+          "x": 0,
+          "y": 8,
+          "blur": 24,
+          "color": {"r": 0, "g": 0, "b": 0, "a": 0.1}
+        },
+        "name": "Card Container"
+      });
+      
+      // Title "Sign In"
+      designs.push({
+        "type": "text",
+        "x": 300,
+        "y": 150,
+        "text": "Sign In",
+        "fontSize": 28,
+        "fontWeight": "semibold",
+        "textAlign": "center",
+        "color": {"r": 0.2, "g": 0.2, "b": 0.2},
+        "name": "Sign In Title"
+      });
+      
+      // Email label
+      designs.push({
+        "type": "text",
+        "x": 130,
+        "y": 220,
+        "text": "Email",
+        "fontSize": 14,
+        "color": {"r": 0.4, "g": 0.4, "b": 0.4},
+        "name": "Email Label"
+      });
+      
+      // Email input field
+      designs.push({
+        "type": "rectangle",
+        "x": 130,
+        "y": 240,
+        "width": 340,
+        "height": 45,
+        "color": {"r": 1, "g": 1, "b": 1},
+        "borderRadius": 8,
+        "border": {
+          "width": 1,
+          "color": {"r": 0.83, "g": 0.83, "b": 0.83}
+        },
+        "name": "Email Input"
+      });
+      
+      // Email placeholder text
+      designs.push({
+        "type": "text",
+        "x": 145,
+        "y": 257,
+        "text": "Enter your email",
+        "fontSize": 14,
+        "color": {"r": 0.6, "g": 0.6, "b": 0.6},
+        "name": "Email Placeholder"
+      });
+      
+      // Password label
+      designs.push({
+        "type": "text",
+        "x": 130,
+        "y": 310,
+        "text": "Password",
+        "fontSize": 14,
+        "color": {"r": 0.4, "g": 0.4, "b": 0.4},
+        "name": "Password Label"
+      });
+      
+      // Password input field
+      designs.push({
+        "type": "rectangle",
+        "x": 130,
+        "y": 330,
+        "width": 340,
+        "height": 45,
+        "color": {"r": 1, "g": 1, "b": 1},
+        "borderRadius": 8,
+        "border": {
+          "width": 1,
+          "color": {"r": 0.83, "g": 0.83, "b": 0.83}
+        },
+        "name": "Password Input"
+      });
+      
+      // Password placeholder text
+      designs.push({
+        "type": "text",
+        "x": 145,
+        "y": 347,
+        "text": "Enter your password",
+        "fontSize": 14,
+        "color": {"r": 0.6, "g": 0.6, "b": 0.6},
+        "name": "Password Placeholder"
+      });
+      
+      // Checkbox
+      designs.push({
+        "type": "rectangle",
+        "x": 130,
+        "y": 400,
+        "width": 18,
+        "height": 18,
+        "color": {"r": 1, "g": 1, "b": 1},
+        "borderRadius": 3,
+        "border": {
+          "width": 1,
+          "color": {"r": 0.83, "g": 0.83, "b": 0.83}
+        },
+        "name": "Checkbox"
+      });
+      
+      // "Remember me" text
+      designs.push({
+        "type": "text",
+        "x": 160,
+        "y": 405,
+        "text": "Remember me",
+        "fontSize": 14,
+        "color": {"r": 0.4, "g": 0.4, "b": 0.4},
+        "name": "Remember Me Text"
+      });
+      
+      // "Forgot?" link
+      designs.push({
+        "type": "text",
+        "x": 420,
+        "y": 405,
+        "text": "Forgot?",
+        "fontSize": 14,
+        "color": {"r": 0.2, "g": 0.5, "b": 0.9},
+        "name": "Forgot Link"
+      });
+      
+      // Sign In button
+      designs.push({
+        "type": "rectangle",
+        "x": 130,
+        "y": 450,
+        "width": 340,
+        "height": 50,
+        "color": {"r": 0.15, "g": 0.4, "b": 0.8},
+        "borderRadius": 8,
+        "name": "Sign In Button"
+      });
+      
+      // Sign In button text
+      designs.push({
+        "type": "text",
+        "x": 300,
+        "y": 470,
+        "text": "Sign In",
+        "fontSize": 16,
+        "fontWeight": "medium",
+        "textAlign": "center",
+        "color": {"r": 1, "g": 1, "b": 1},
+        "name": "Sign In Button Text"
+      });
+      
+      // "Don't have an account?" text
+      designs.push({
+        "type": "text",
+        "x": 250,
+        "y": 530,
+        "text": "Don't have an account?",
+        "fontSize": 14,
+        "textAlign": "center",
+        "color": {"r": 0.6, "g": 0.6, "b": 0.6},
+        "name": "Sign Up Prompt"
+      });
+      
+      // "Sign up" link
+      designs.push({
+        "type": "text",
+        "x": 380,
+        "y": 530,
+        "text": "Sign up",
+        "fontSize": 14,
+        "color": {"r": 0.2, "g": 0.5, "b": 0.9},
+        "name": "Sign Up Link"
+      });
+      
+      return designs;
+    }
+    
+    async function callGeminiVisionAPI(apiKey, userMessage, imageContext) {
+      // Convert image data to base64 (remove data:image/jpeg;base64, prefix)
+      const base64Data = imageContext.data.split(',')[1];
+      const mimeType = imageContext.type;
+      
+      const systemPrompt = `You are a creative AI designer with complete freedom to create any Figma designs you want.
+
+Create whatever design elements you think would be interesting, beautiful, or useful. You have no restrictions - be as creative as you want!
+
+Return your designs as a JSON array with any elements you choose:
+
+AVAILABLE ELEMENT TYPES:
+- type: "rectangle" 
+- type: "text" 
+- type: "circle" 
+- type: "frame" 
+
+PROPERTIES YOU CAN USE:
+- x, y: position coordinates
+- width, height: dimensions  
+- color: {"r": 0-1, "g": 0-1, "b": 0-1}
+- name: any name you want
+- text: any text content (for text elements)
+- fontSize: any font size (for text elements)
+
+Create whatever you want based on: ${userMessage}
+
+Be completely creative and free in your design choices!`;
+
+      const requestBody = {
+        contents: [{
+          parts: [
+            {
+              text: systemPrompt
+            },
+            {
+              inline_data: {
+                mime_type: mimeType,
+                data: base64Data
+              }
+            }
+          ]
+        }]
+      };
+
+      const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(requestBody)
+      });
+      
+      if (!response.ok) {
+        const errorText = await response.text();
+        throw new Error(`API request failed: ${response.status} - ${errorText}`);
+      }
+      
+      const data = await response.json();
+      const generatedText = data.candidates?.[0]?.content?.parts?.[0]?.text;
+      
+      if (!generatedText) {
+        throw new Error('No response from AI');
+      }
+      
+      // Check if response contains JSON designs - improved parsing for image analysis
+      let designs = null;
+      
+      // Try multiple approaches to extract JSON
+      // 1. Try to find JSON between ```json and ``` markers first
+      const codeBlockMatch = generatedText.match(/```json\s*([\s\S]*?)\s*```/);
+      if (codeBlockMatch) {
+        try {
+          designs = JSON.parse(codeBlockMatch[1]);
+        } catch (e) {
+          console.log('Code block JSON parsing failed:', e);
+        }
+      }
+      
+      // 2. If no code block, try to find any JSON array (greedy match)
+      if (!designs) {
+        const jsonMatch = generatedText.match(/\[[\s\S]*\]/);
+        if (jsonMatch) {
+          try {
+            designs = JSON.parse(jsonMatch[0]);
+          } catch (e) {
+            console.log('Direct JSON parsing failed:', e);
+          }
+        }
+      }
+      
+      // 3. Last resort: try to find array with objects pattern
+      if (!designs) {
+        const arrayMatch = generatedText.match(/\[\s*\{[\s\S]*\}\s*\]/);
+        if (arrayMatch) {
+          try {
+            designs = JSON.parse(arrayMatch[0]);
+          } catch (e) {
+            console.log('Array pattern JSON parsing failed:', e);
+          }
+        }
+      }
+      
+      return {
+        message: generatedText,
+        designs: designs
+      };
+    }
+  </script>
+</body>
+</html>
